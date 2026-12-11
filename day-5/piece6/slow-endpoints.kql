@@ -1,0 +1,13 @@
+// Slow endpoints in the last hour (Application Insights `requests` table).
+// Lists each endpoint whose 95th-percentile duration exceeds 1 second,
+// slowest first. duration is in milliseconds.
+requests
+| where timestamp > ago(1h)
+| summarize
+    calls = count(),
+    avg_ms = round(avg(duration), 1),
+    p95_ms = round(percentile(duration, 95), 1),
+    max_ms = round(max(duration), 1)
+    by name
+| where p95_ms > 1000
+| order by p95_ms desc

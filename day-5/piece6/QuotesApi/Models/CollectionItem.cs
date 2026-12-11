@@ -1,0 +1,1 @@
+public sealed record CollectionItem(int QuoteId, DateTime AddedAt);
