@@ -1,0 +1,14 @@
+# Local SQL Server 2022 for running QuotesApi with `dotnet run`.
+# The integration tests do not use this: Testcontainers starts its own container.
+#
+#   $env:MSSQL_SA_PASSWORD = "<strong password>"
+#   docker compose up -d
+#   $env:QUOTES_DB_CONNECTION = "Server=localhost,1433;Database=Quotes;User Id=sa;Password=$env:MSSQL_SA_PASSWORD;TrustServerCertificate=True"
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
