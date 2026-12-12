@@ -1,3 +1,5 @@
+using Azure.Identity;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -8,6 +10,20 @@ using Serilog.Context;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Key Vault secret "AzureMonitor--ConnectionString" becomes config "AzureMonitor:ConnectionString",
+// which UseAzureMonitor() reads by itself. Skipped when KeyVault:Uri is not set (e.g. tests).
+if (builder.Configuration["KeyVault:Uri"] is { Length: > 0 } keyVaultUri)
+{
+    builder.Configuration.AddAzureKeyVault(new Uri(keyVaultUri), new DefaultAzureCredential());
+}
+
+// UseAzureMonitor() throws without a connection string, so it is only enabled when one exists.
+var useAzureMonitor = !string.IsNullOrEmpty(builder.Configuration["AzureMonitor:ConnectionString"]);
+
+// Serilog writes the console itself; drop the default providers so that writeToProviders
+// below forwards logs only to the OpenTelemetry logger (App Insights), without duplicate console lines.
+builder.Logging.ClearProviders();
+
 // Serilog is registered per host (not via the static Log.Logger), so every
 // WebApplicationFactory in the tests gets its own logger.
 builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
@@ -15,18 +31,34 @@ builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfigurati
     .ReadFrom.Services(services)
     .Enrich.FromLogContext()
     .WriteTo.Console(outputTemplate:
-        "[{Timestamp:HH:mm:ss} {Level:u3}] [CorrelationId: {CorrelationId}] [TraceId: {TraceId}] [SpanId: {SpanId}] {SourceContext}: {Message:lj}{NewLine}{Exception}"));
+        "[{Timestamp:HH:mm:ss} {Level:u3}] [CorrelationId: {CorrelationId}] [TraceId: {TraceId}] [SpanId: {SpanId}] {SourceContext}: {Message:lj}{NewLine}{Exception}"),
+    writeToProviders: true);
 
-// Tracing: incoming requests, EF Core commands, outgoing HttpClient calls and the
+// Tracing: incoming requests, database commands, outgoing HttpClient calls and the
 // app's own spans, exported over OTLP (default endpoint http://localhost:4317).
-builder.Services.AddOpenTelemetry()
+var openTelemetry = builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource.AddService(QuotesTelemetry.Name))
-    .WithTracing(tracing => tracing
-        .AddSource(QuotesTelemetry.Name)
-        .AddAspNetCoreInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+    .WithTracing(tracing =>
+    {
+        tracing
+            .AddSource(QuotesTelemetry.Name)
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddOtlpExporter();
+
+        // The Azure Monitor distro already traces SQL through its SqlClient instrumentation;
+        // adding EF Core spans on top would record every query twice.
+        if (!useAzureMonitor)
+        {
+            tracing.AddEntityFrameworkCoreInstrumentation();
+        }
+    });
+
+// Adds the App Insights exporter for traces, metrics and logs alongside the OTLP (Jaeger) exporter.
+if (useAzureMonitor)
+{
+    openTelemetry.UseAzureMonitor();
+}
 
 builder.Services.AddInfrastructure();
 builder.Services.AddSingleton<IClock, SystemClock>();
