@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: quotes-api-tejas
+metadata:
+    template: azd-init@1.40.2
+infra:
+    provider: bicep
+    path: infra
+    module: main
+services:
+    quotes-api-tejas:
+        project: QuotesApi
+        language: dotnet
+        host: containerapp
+        # Existing resource group; azd looks here for the Container App instead of an rg-<env> group.
+        resourceGroup: ${AZURE_RESOURCE_GROUP}
+        # Matches the Container App name and its azd-service-name tag in infra/resources.bicep.
+        resourceName: quotes-api-tejas-azd
+        # No Dockerfile in QuotesApi/: azd builds the image with the .NET SDK's built-in container
+        # publishing (ContainerRepository / ContainerBaseImage in QuotesApi.csproj) and pushes it to our registry.
