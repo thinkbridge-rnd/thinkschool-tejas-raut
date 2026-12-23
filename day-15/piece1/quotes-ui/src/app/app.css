@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 0 20px;
+  font-family: Arial, sans-serif;
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: 8px;
+  margin-top: 20px;
+  box-sizing: border-box;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+li p {
+  margin: 6px 0;
+}
+
+button {
+  padding: 5px 10px;
+}
+
+dt {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+dd {
+  margin: 4px 0;
+}

@@ -1,0 +1,77 @@
+<h1>Quotes</h1>
+
+<app-create-quote-form />
+
+<input
+  type="search"
+  placeholder="Search quote text"
+  [value]="searchTerm()"
+  (input)="onSearch($event)"
+/>
+
+@switch (status()) {
+  @case ('loading') {
+    <p>Loading quotes...</p>
+  }
+  @case ('error') {
+    <p>{{ loadError() }}</p>
+  }
+  @case ('success') {
+    <p>Matching quotes: {{ filteredQuotes().length }}</p>
+
+    @if (quotes().length === 0) {
+      <p>No quotes available.</p>
+    } @else if (filteredQuotes().length === 0) {
+      <p>No quotes match "{{ searchTerm() }}".</p>
+    }
+
+    <ul>
+      @for (quote of filteredQuotes(); track quote.id) {
+        <li>
+          <p>{{ quote.text }}</p>
+          <p>— {{ quote.author }}</p>
+          <button
+            type="button"
+            [attr.aria-pressed]="selectedId() === quote.id"
+            (click)="selectQuote(quote.id)"
+          >
+            View details
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (quotes().length > 0) {
+      <h2>Quote details</h2>
+
+      @switch (detailStatus()) {
+        @case ('idle') {
+          <p>Select a quote to see its details.</p>
+        }
+        @case ('loading') {
+          <p>Loading quote details...</p>
+        }
+        @case ('notFound') {
+          <p>Quote {{ selectedId() }} was not found.</p>
+        }
+        @case ('error') {
+          <p>{{ detailError() }}</p>
+        }
+        @case ('success') {
+          @if (selectedQuote(); as quote) {
+            <dl>
+              <dt>ID</dt>
+              <dd>{{ quote.id }}</dd>
+              <dt>Author</dt>
+              <dd>{{ quote.author }}</dd>
+              <dt>Text</dt>
+              <dd>{{ quote.text }}</dd>
+              <dt>CreatedAt</dt>
+              <dd>{{ quote.createdAt }}</dd>
+            </dl>
+          }
+        }
+      }
+    }
+  }
+}
