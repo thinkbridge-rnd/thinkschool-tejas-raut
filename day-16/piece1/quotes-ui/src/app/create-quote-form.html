@@ -1,0 +1,44 @@
+<h2 id="create-quote-heading">Create a quote</h2>
+
+<!-- Editing either field clears the previous success message. -->
+<form [formRoot]="form" (input)="statusMessage.set('')" aria-labelledby="create-quote-heading">
+  @let authorError = fieldError('author');
+  @let textError = fieldError('text');
+
+  <div>
+    <label for="quote-author">Author (required)</label>
+    <input
+      id="quote-author"
+      type="text"
+      [formField]="form.author"
+      [attr.aria-invalid]="authorError ? 'true' : null"
+      [attr.aria-describedby]="authorError ? 'quote-author-error' : null"
+    />
+    @if (authorError) {
+      <p id="quote-author-error">{{ authorError }}</p>
+    }
+  </div>
+
+  <div>
+    <label for="quote-text">Quote text (required)</label>
+    <textarea
+      id="quote-text"
+      [formField]="form.text"
+      [attr.aria-invalid]="textError ? 'true' : null"
+      [attr.aria-describedby]="textError ? 'quote-text-error' : null"
+    ></textarea>
+    @if (textError) {
+      <p id="quote-text-error">{{ textError }}</p>
+    }
+  </div>
+
+  <!-- aria-disabled, not disabled: a disabled button would lose keyboard focus. -->
+  <button type="submit" [attr.aria-disabled]="form().submitting() ? 'true' : null">
+    Create quote
+  </button>
+
+  <!-- Always present, so screen readers announce text added to them later. -->
+  <!-- Blank while a field error shows: blur can reveal errors without any input event. -->
+  <p role="status">{{ authorError || textError ? '' : statusMessage() }}</p>
+  <p role="alert">{{ formError() }}</p>
+</form>

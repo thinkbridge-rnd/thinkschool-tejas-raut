@@ -1,0 +1,31 @@
+form div {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+textarea {
+  height: 80px;
+}
+
+button {
+  padding: 6px 12px;
+}
+
+#quote-author-error,
+#quote-text-error {
+  color: red;
+  margin: 5px 0;
+  font-size: 14px;
+}

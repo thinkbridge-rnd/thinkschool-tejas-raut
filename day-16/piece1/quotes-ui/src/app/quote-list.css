@@ -1,0 +1,19 @@
+input[type="search"] {
+  width: 100%;
+  padding: 8px;
+  margin-top: 20px;
+  box-sizing: border-box;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+li p {
+  margin: 6px 0;
+}

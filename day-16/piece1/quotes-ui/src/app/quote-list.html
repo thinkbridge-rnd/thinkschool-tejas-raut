@@ -1,0 +1,36 @@
+<app-create-quote-form />
+
+<input
+  type="search"
+  placeholder="Search quote text"
+  [value]="searchTerm()"
+  (input)="onSearch($event)"
+/>
+
+@switch (status()) {
+  @case ('loading') {
+    <p>Loading quotes...</p>
+  }
+  @case ('error') {
+    <p>{{ loadError() }}</p>
+  }
+  @case ('success') {
+    <p>Matching quotes: {{ filteredQuotes().length }}</p>
+
+    @if (quotes().length === 0) {
+      <p>No quotes available.</p>
+    } @else if (filteredQuotes().length === 0) {
+      <p>No quotes match "{{ searchTerm() }}".</p>
+    }
+
+    <ul>
+      @for (quote of filteredQuotes(); track quote.id) {
+        <li>
+          <p>{{ quote.text }}</p>
+          <p>— {{ quote.author }}</p>
+          <a [routerLink]="['/quotes', quote.id]">View details</a>
+        </li>
+      }
+    </ul>
+  }
+}

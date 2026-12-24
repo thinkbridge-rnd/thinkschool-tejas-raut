@@ -1,0 +1,32 @@
+<a routerLink="/quotes">Back to quotes</a>
+
+<h2>Quote details</h2>
+
+@switch (status()) {
+  @case ('loading') {
+    <p>Loading quote details...</p>
+  }
+  @case ('invalidId') {
+    <p>The quote ID in the address is missing or invalid.</p>
+  }
+  @case ('notFound') {
+    <p>Quote {{ quoteId() }} was not found.</p>
+  }
+  @case ('error') {
+    <p>{{ loadError() }}</p>
+  }
+  @case ('success') {
+    @if (quote(); as quote) {
+      <dl>
+        <dt>ID</dt>
+        <dd>{{ quote.id }}</dd>
+        <dt>Author</dt>
+        <dd>{{ quote.author }}</dd>
+        <dt>Text</dt>
+        <dd>{{ quote.text }}</dd>
+        <dt>CreatedAt</dt>
+        <dd>{{ quote.createdAt }}</dd>
+      </dl>
+    }
+  }
+}

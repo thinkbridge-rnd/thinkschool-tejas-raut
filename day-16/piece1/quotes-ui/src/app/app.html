@@ -1,0 +1,11 @@
+<h1>Quotes</h1>
+
+@if (authService.isLoggedIn()) {
+  <button type="button" (click)="logout()">Log out</button>
+} @else {
+  <a routerLink="/login">Log in</a>
+}
+
+<main>
+  <router-outlet />
+</main>

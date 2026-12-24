@@ -1,0 +1,43 @@
+<h2 id="login-heading">Log in</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="login-heading">
+  @let emailRequired = showRequired('email');
+  @let passwordRequired = showRequired('password');
+
+  <div>
+    <label for="login-email">Email (required)</label>
+    <input
+      id="login-email"
+      type="email"
+      autocomplete="username"
+      formControlName="email"
+      [attr.aria-invalid]="emailRequired ? 'true' : null"
+      [attr.aria-describedby]="emailRequired ? 'login-email-error' : null"
+    />
+    @if (emailRequired) {
+      <p id="login-email-error">Email is required.</p>
+    }
+  </div>
+
+  <div>
+    <label for="login-password">Password (required)</label>
+    <input
+      id="login-password"
+      type="password"
+      autocomplete="current-password"
+      formControlName="password"
+      [attr.aria-invalid]="passwordRequired ? 'true' : null"
+      [attr.aria-describedby]="passwordRequired ? 'login-password-error' : null"
+    />
+    @if (passwordRequired) {
+      <p id="login-password-error">Password is required.</p>
+    }
+  </div>
+
+  <button type="submit" [attr.aria-disabled]="submitting() ? 'true' : null">
+    {{ submitting() ? 'Logging in…' : 'Log in' }}
+  </button>
+
+  <!-- Always present, so screen readers announce text added to it later. -->
+  <p role="alert">{{ loginError() }}</p>
+</form>
